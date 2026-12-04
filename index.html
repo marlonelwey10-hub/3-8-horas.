@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cada 3,8 horas · Siniestros de tránsito en Ecuador</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<style>
+:root{--bg:#0b1020;--bg2:#10172e;--panel:#18213f;--fg:#f4f6fb;--mut:#aab3cf;--red:#ff1e3c;--amb:#ffb020;--ice:#5ad1ff;--ok:#42e39b}
+body.light{--bg:#f5f2ea;--bg2:#ece7da;--panel:#fff;--fg:#10172e;--mut:#4a5373}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 system-ui,Segoe UI,sans-serif;transition:background .4s,color .4s;overflow-x:hidden}
+nav{position:sticky;top:0;z-index:40;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 18px;background:#05070f;border-bottom:4px solid var(--red)}
+nav b{color:var(--red);font:900 1.2rem Impact,Arial Black,sans-serif;margin-right:auto;letter-spacing:1px}
+nav a,nav button{color:#fff;background:none;border:2px solid #3a4266;border-radius:999px;padding:5px 14px;text-decoration:none;cursor:pointer;font:inherit;font-size:.9rem}
+nav a:hover,nav a.on,nav button:hover{background:var(--red);border-color:var(--red)}
+#bar{position:fixed;top:0;left:0;height:4px;background:var(--amb);z-index:80;width:0}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+h1,h2,.huge{font-family:Impact,Arial Black,sans-serif;text-transform:uppercase;line-height:1;margin:0}
+h2{font-size:clamp(2.4rem,6.5vw,5rem)}h2 em{color:var(--red);font-style:normal}
+.kick{display:inline-block;background:var(--red);color:#fff;font:800 .85rem system-ui;letter-spacing:3px;padding:4px 12px;margin-bottom:18px}
+.wrap{max-width:1080px;margin:auto;padding:130px 22px}
+.chap:nth-of-type(even){background:var(--bg2)}
+.lead{color:var(--mut);font-size:1.15rem;max-width:680px;margin:22px 0 0}
+.cv{position:relative;background:#05070f;border:3px solid var(--red);line-height:0;overflow:hidden;touch-action:pan-y}
+.cv canvas{width:100%!important;height:auto!important;display:block}
+.how{background:var(--amb);color:#10172e;font-weight:800;padding:14px 18px;margin:44px 0 22px;border-left:12px solid #10172e}
+.info{background:#fff;color:#10172e;border-left:14px solid var(--red);padding:22px 26px;margin:28px 0;min-height:110px;font-size:1.1rem;box-shadow:8px 8px 0 var(--red)}
+.info b{color:var(--red)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:28px 0}
+.btn{background:var(--fg);color:var(--bg);border:3px solid var(--fg);font:800 .92rem system-ui;padding:10px 18px;border-radius:0;cursor:pointer;text-transform:uppercase;transition:.15s}
+body:not(.light) .btn{color:#05070f}
+.btn:hover{background:var(--red);color:#fff;border-color:var(--red);transform:translateY(-3px)}
+.btn.on{background:var(--red);color:#fff;border-color:var(--red)}
+input[type=range]{accent-color:var(--red);width:230px}
+label{display:flex;gap:10px;align-items:center;font-weight:700}
+.seg{display:flex;gap:0}.seg .btn{border-right-width:0}.seg .btn:last-child{border-right-width:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:34px 0}
+.kpi{background:var(--panel);padding:20px;border-bottom:8px solid var(--red)}.kpi b{display:block;font:900 2.6rem Impact,sans-serif;color:var(--red);line-height:1.1}
+.kpi.a{border-color:var(--amb)}.kpi.a b{color:var(--amb)}.kpi small{color:var(--mut);display:block;margin-top:6px;line-height:1.4}
+.src{color:var(--mut);font-size:.85rem;margin-top:26px}
+.stripe{height:28px;background:repeating-linear-gradient(-45deg,var(--red) 0 22px,#fff 22px 44px)}
+#hero{position:relative;height:calc(100vh - 62px);min-height:560px;background:#000;overflow:hidden;color:#fff}
+#hero canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+#hero .tx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 6vw;pointer-events:none}
+#hero h1{font-size:clamp(3rem,10vw,8.5rem);text-shadow:0 0 30px #000}
+.num{color:var(--red);font:900 clamp(4rem,15vw,11rem)/1 Impact,Arial Black,sans-serif;text-shadow:0 0 50px #ff1e3c99}
+/* revelado con choque */
+.chap .rv{opacity:0;transform:translateY(70px) scale(.9) rotate(-1.2deg);filter:blur(14px);transition:opacity .7s,transform .8s cubic-bezier(.2,1.3,.4,1),filter .7s}
+#ch2 .rv{transform:translateX(-170px) rotate(-9deg);filter:blur(6px)}
+#ch3 .rv{transform:perspective(900px) rotateX(-35deg) translateY(50px);transform-origin:top;filter:none;transition:opacity .6s,transform .9s cubic-bezier(.2,1.2,.4,1)}
+.chap .rv.in,#ch2 .rv.in,#ch3 .rv.in{opacity:1;transform:none;filter:none}
+button.kpi .u{display:block;font-size:1rem;line-height:1.35;margin:4px 0 12px}button.kpi strong{font-size:1.15rem}button.kpi{border:0;text-align:left;color:var(--fg);font:inherit;cursor:pointer;transition:.2s}button.kpi:hover{transform:translateY(-5px)}
+.note{border-left:6px solid var(--amb);padding:12px 18px;color:var(--mut);margin:0 0 26px;max-width:820px}.note b{color:var(--fg)}
+#roll{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden;opacity:0;--d:clamp(150px,24vw,300px)}
+#roll.go{animation:rf 1.3s linear forwards}
+#roll .tire{position:absolute;bottom:20vh;left:calc(var(--d) * -1);width:var(--d);height:var(--d);animation:rl 1.15s cubic-bezier(.55,0,.45,1) forwards}
+#roll .trail{position:absolute;left:0;bottom:calc(20vh + var(--d)/2 - 14px);height:28px;width:0;background:repeating-linear-gradient(90deg,#000 0 26px,#ff1e3c 26px 40px);animation:rt 1.15s cubic-bezier(.55,0,.45,1) forwards}
+@keyframes rl{to{left:105vw;transform:rotate(1080deg)}}@keyframes rt{to{width:calc(105vw)}}@keyframes rf{0%{opacity:1;background:#0008}85%{opacity:1}100%{opacity:0}}
+#tl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:22px;background:#05070f;border:6px solid #fff;padding:26px 34px;border-radius:34px;opacity:0;z-index:90;pointer-events:none;box-shadow:0 0 0 100vmax #0009}
+#tl i{width:72px;height:72px;border-radius:50%;background:#333}
+#tl.go{animation:tlin 1.3s forwards}
+#tl.go i:nth-child(1){animation:l1 1.3s forwards}#tl.go i:nth-child(2){animation:l2 1.3s forwards}#tl.go i:nth-child(3){animation:l3 1.3s forwards}
+@keyframes tlin{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes l1{0%,33%{background:#ff1e3c;box-shadow:0 0 45px #ff1e3c}34%,100%{background:#333;box-shadow:none}}
+@keyframes l2{0%,33%{background:#333}34%,64%{background:#ffb020;box-shadow:0 0 45px #ffb020}65%,100%{background:#333;box-shadow:none}}
+@keyframes l3{0%,64%{background:#333}65%,100%{background:#42e39b;box-shadow:0 0 45px #42e39b}}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:0;background:radial-gradient(circle,#fff 0,#ff1e3c 38%,transparent 72%)}
+#flash.go{animation:fl .85s ease-out}
+#flash svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes fl{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
+main.shake{animation:sh .5s}@keyframes sh{20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,6px)}80%{transform:translate(5px,-4px)}}
+#tip{position:fixed;pointer-events:none;background:#fff;color:#10172e;border:3px solid var(--red);padding:6px 12px;font-size:.88rem;display:none;z-index:95;font-weight:700;line-height:1.4}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;padding:12px 22px;opacity:0;transition:.3s;z-index:96;pointer-events:none;text-align:center;max-width:90vw}
+#toast.show{opacity:1}
+dialog{background:#fff;color:#10172e;border:6px solid var(--red);max-width:660px;padding:26px}
+dialog h3{font:900 2rem Impact,sans-serif;color:var(--red);margin:0 0 10px}dialog li{margin:.7em 0}
+footer{padding:40px;text-align:center;color:var(--mut);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.chap .rv,#ch2 .rv,#ch3 .rv{opacity:1;transform:none;filter:none;clip-path:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="flash"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#fff" stroke-width=".5" fill="none"><polyline points="50,50 38,30 42,12 30,0"/><polyline points="50,50 70,40 84,46 100,34"/><polyline points="50,50 58,72 48,88 55,100"/><polyline points="50,50 28,58 14,52 0,64"/></g></svg></div>
+<div id="roll"><div class="trail"></div><svg class="tire" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#111" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="28" fill="none" stroke="#ff1e3c" stroke-width="5"/><g stroke="#fff" stroke-width="4"><line x1="50" y1="22" x2="50" y2="78"/><line x1="22" y1="50" x2="78" y2="50"/><line x1="30" y1="30" x2="70" y2="70"/><line x1="70" y1="30" x2="30" y2="70"/></g></svg></div>
+<div id="tl"><i></i><i></i><i></i></div>
+<nav>
+ <b>3,8 H</b>
+ <a href="#hero">Inicio</a><a href="#ch1">1 · Impacto</a><a href="#ch2">2 · La rueda</a><a href="#ch3">3 · ¿Y si…?</a>
+ <button id="helpBtn" aria-label="Ayuda">? Cómo se usa</button><button id="th" aria-label="Cambiar entre tema oscuro y claro">◐</button>
+</nav>
+<main>
+<header id="hero">
+ <div id="c0"></div>
+ <div class="tx">
+  <h1>Una vida<br>cada <span style="color:var(--red)">3,8 horas</span></h1>
+  <div class="num" id="big">0</div>
+  <div style="font:800 1.4rem system-ui;background:var(--red);padding:6px 14px;width:fit-content">personas murieron en las calles de Ecuador en 2025</div>
+  <p style="max-width:540px;background:#000c;padding:10px;font-weight:600;margin:0">👆 Mueve el mouse: los autos te esquivan. Haz clic en la calle: provocas un choque. ⬇ Baja para ver la historia.</p>
+ </div>
+</header>
+<div class="stripe"></div>
+
+<!-- CAPÍTULO 1 -->
+<section id="ch1" class="chap"><div class="wrap">
+ <span class="kick rv">CAPÍTULO 1 · EL IMPACTO</span>
+ <h2 class="rv">El <em>auto</em> de las víctimas</h2>
+ <p class="lead rv">Agarra el auto y arrástralo por la carretera del tiempo, de 2020 a 2025. Deja una huella roja: mientras más gruesa, más personas murieron ese año.</p>
+ <p class="how rv">QUÉ HACER: ① Arrastra el auto ② O toca un año de la carretera ③ Mira cómo sube el número de muertos</p>
+ <div class="cv rv" id="c1"></div>
+ <div class="info rv" id="i1"></div>
+ <p class="src rv">Fuente: Agencia Nacional de Tránsito, 2020 a 2025 (el dato de 2025 es provisional).</p>
+
+ 
+<h2 class="rv" style="margin-top:120px">La <em>mancha</em> de sangre</h2>
+ <p class="lead rv">Cada provincia gotea según qué tan peligrosas son sus calles. Costa, Sierra y Oriente, con datos oficiales de 2025.</p>
+ <p class="how rv">QUÉ HACER: ① Elige qué medir ② Toca una mancha o el nombre de una región ③ Mira las tarjetas de abajo</p>
+ <div class="ctrl rv">
+  <div class="seg" role="group" aria-label="Región"><button class="btn on" data-r="all">Todo</button><button class="btn" data-r="Costa">🌊 Costa</button><button class="btn" data-r="Sierra">⛰ Sierra</button><button class="btn" data-r="Oriente">🌿 Oriente</button></div>
+  <div class="seg" role="group" aria-label="Qué medir"><button class="btn on" data-m="r">👥 Por habitante</button><button class="btn" data-m="f">☠ Muertos</button><button class="btn" data-m="l">🩹 Heridos</button></div>
+ </div>
+ <p class="note rv" id="modeNote"></p>
+ <div class="cv rv" id="c1b"></div>
+ <div class="grid rv" id="tops"></div>
+ <div class="info rv" id="i1b">Toca una mancha del mapa, una región o una tarjeta para ver sus datos.</div>
+ <p class="src rv">Fuente: Agencia Nacional de Tránsito, año 2025 completo (datos provisionales), publicados por el Instituto Nacional de Estadística. “Por habitante” cubre 23 provincias; la provincia de Galápagos no se dibuja por ser isla. Muertos y heridos: solo las 10 provincias con más casos. Santo Domingo está agrupado en Costa. El mapa es una silueta aproximada.</p>
+</div></section>
+<div class="stripe"></div>
+
+<!-- CAPÍTULO 2 -->
+<section id="ch2" class="chap"><div class="wrap">
+ <span class="kick rv">CAPÍTULO 2 · EL ANÁLISIS</span>
+ <h2 class="rv">La rueda <em>de la muerte</em></h2>
+ <p class="lead rv">Cada rayo es un trimestre. Gira la llanta con el dedo o el mouse: la que quede arriba es la que se analiza.</p>
+ <p class="how rv">QUÉ HACER: ① Arrastra la rueda y suéltala ② O toca un rayo ③ Pulsa “Fijar” para comparar dos</p>
+ <div class="cv rv" id="c2"></div>
+ <div class="ctrl rv">
+  <button class="btn on" id="tog">☠ Viendo: Muertos</button>
+  <button class="btn" id="pin">📌 Fijar este trimestre</button>
+  <button class="btn" id="clr">✕ Quitar fijados</button>
+ </div>
+ <div class="info rv" id="i2"></div>
+ <div class="grid rv">
+  <div class="kpi"><b>2.354</b>muertos en 2025<small>Agencia Nacional de Tránsito (dato provisional)</small></div>
+  <div class="kpi a"><b>17.932</b>heridos en 2025<small>Agencia Nacional de Tránsito</small></div>
+  <div class="kpi"><b>+8 %</b>muertes ene–sep 2026 vs 2025<small>1.862 personas en 9 meses</small></div>
+ </div>
+ <p class="src rv">Fuente: Agencia Nacional de Tránsito, procesada por el Instituto Nacional de Estadística (informe del segundo trimestre de 2026). Datos de 2025 y 2026 provisionales. La longitud del rayo usa escala ampliada.</p>
+</div></section>
+<div class="stripe"></div>
+
+<!-- CAPÍTULO 3 -->
+<section id="ch3" class="chap"><div class="wrap">
+ <span class="kick rv">CAPÍTULO 3 · LA ACCIÓN</span>
+ <h2 class="rv">¿Y si <em>cambiamos</em>?</h2>
+ <p class="lead rv">Casi la mitad de los choques se deben a dos cosas: manejar distraído y manejar demasiado rápido. Mira los números reales y prueba qué pasaría si bajaran.</p>
+ <div class="grid rv">
+  <div class="kpi a"><b>3.598</b>choques por manejar distraído, de enero a julio de 2026<small>Son 38 % más que el año anterior (2.603). Distraerse es mirar el celular, una pantalla o comer mientras se maneja.</small></div>
+  <div class="kpi"><b>2.612</b>choques por ir demasiado rápido, de enero a julio de 2025<small>Hoy es la segunda causa de choques y de muertes en el país, después de la distracción (Agencia Nacional de Tránsito).</small></div>
+ </div>
+ <p class="how rv">QUÉ HACER: ① Elige un escenario o mueve las barras ② Toca la carretera para poner radares (controlan la velocidad) ③ Descarga tu tarjeta</p>
+ <div class="cv rv" id="c3"></div>
+ <div class="ctrl rv">
+  <label>🚗 Menos choques por velocidad: <input type="range" id="sp" min="0" max="100" value="0"> <b id="spT"></b></label>
+  <label>📱 Menos choques por distracción: <input type="range" id="di" min="0" max="100" value="0"> <b id="diT"></b></label>
+ </div>
+ <div class="ctrl rv">
+  <button class="btn" data-sc="s26">🚨 Todo empeora</button>
+  <button class="btn" data-sc="st">⚖ Todo sigue igual</button>
+  <button class="btn" data-sc="d25">📱 Menos distracción</button>
+  <button class="btn" data-sc="meta">🎯 Meta: la mitad</button>
+  <button class="btn" id="reset">↺ Reiniciar</button><button class="btn" id="dl">⬇ Mi tarjeta</button>
+ </div>
+ <div class="info rv" id="i3"></div>
+ <p class="src rv">Datos: Agencia Nacional de Tránsito. Cómo se calculó: es un cálculo educativo para pensar, no una predicción oficial. Casi 3 de cada 10 choques son por distracción y 2 de cada 10 por velocidad; si esos choques bajan, suponemos que las muertes bajan en la misma proporción. “Todo empeora” usa el 8 % que subieron las muertes en 2026. Cada radar resta 3 % (es un supuesto nuestro).</p>
+</div></section>
+<footer>Datos: Agencia Nacional de Tránsito (ANT) e INEC · Proyecto UX/UI</footer>
+</main>
+
+<div id="tip"></div><div id="toast" role="status"></div>
+<dialog id="help">
+ <h3>¿Cómo se usa?</h3>
+ <ol><li><b>Baja con el scroll.</b> Cada capítulo aparece con un choque.</li>
+ <li><b>Toca todo.</b> Años, manchas del mapa, la rueda y la carretera responden.</li>
+ <li><b>Lee el cuadro blanco.</b> Te cuenta lo que tocaste en palabras simples.</li>
+ <li><b>¿Te perdiste?</b> Usa “Reiniciar”, “Quitar fijados” o el menú de arriba.</li></ol>
+ <p><b>Palabras fáciles:</b> Siniestro = accidente. Lesionado = herido. Fallecido = murió.</p>
+ <details><summary><b>Heurísticas de Nielsen (para el docente)</b></summary><ol style="font-size:.9rem">
+ <li>Visibilidad: barra de progreso y menú que marca el capítulo.</li><li>Mundo real: llanta, huellas de frenada, radares.</li>
+ <li>Control: Reiniciar, Quitar fijados, filtros.</li><li>Consistencia: mismos botones; rojo = muertes, ámbar = heridos.</li>
+ <li>Prevención: sliders con límite, máx. 5 radares, máx. 2 fijados.</li><li>Reconocimiento: botones con texto y emoji; cada barra muestra su dato real.</li>
+ <li>Flexibilidad: escenarios rápidos o sliders; teclas ? y Esc.</li><li>Minimalismo: una idea por bloque, mucho espacio.</li>
+ <li>Errores: avisos claros (“Máximo 5 radares…”).</li><li>Ayuda: este panel y “Qué hacer” en cada bloque.</li></ol></details>
+ <button class="btn" onclick="help.close()" style="margin-top:12px">Entendido</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id),help=$('help'),tip=$('tip'),fmt=n=>Math.round(n).toLocaleString('es-EC'),c1=n=>n.toFixed(1).replace('.',',');
+const DEATHS={2020:1591,2021:2131,2022:2202,2023:2373,2024:2302,2025:2354};
+const NOTE={2020:'Año de pandemia: casi nadie salía.',2021:'Volvió la movilidad y las muertes subieron.',2022:'Los siniestros fueron la 7.ª causa de muerte del país.',2023:'Récord reciente: 7,7 % más que en 2022.',2024:'Bajaron 3 %, pero los choques subieron.',2025:'Cierre: 2.354 muertos y 17.932 heridos.'};
+const Q=[{n:'Ene–Mar 2025',l:4045,f:565},{n:'Abr–Jun 2025',l:4211,f:560},{n:'Jul–Sep 2025',l:4912,f:602},{n:'Oct–Dic 2025',l:4764,f:627},{n:'Ene–Mar 2026',l:4032,f:603},{n:'Abr–Jun 2026',l:5188,f:623}];
+const PR=[
+{n:'Guayas',r:'Costa',lo:-80,la:-2.2,rt:14.24,f:682,l:7629,s:7127},{n:'Manabí',r:'Costa',lo:-80.2,la:-.9,rt:9.97,f:171,l:783,s:1052},{n:'Los Ríos',r:'Costa',lo:-79.55,la:-1.5,rt:11.65,f:114,l:869,s:766},
+{n:'Santo Domingo',r:'Costa',lo:-79.35,la:-.3,rt:17.41,f:92,l:990,s:1216},{n:'El Oro',r:'Costa',lo:-79.65,la:-3.3,rt:9.83,f:74,l:427,s:455},{n:'Santa Elena',r:'Costa',lo:-80.65,la:-2.3,rt:12.29,l:789,s:636},{n:'Esmeraldas',r:'Costa',lo:-79.5,la:.85,rt:9.09},
+{n:'Pichincha',r:'Sierra',lo:-78.5,la:-.15,rt:13.78,f:454,l:2883,s:4540},{n:'Tungurahua',r:'Sierra',lo:-78.55,la:-1.25,rt:14.44,f:84,l:799,s:1137},{n:'Chimborazo',r:'Sierra',lo:-78.65,la:-1.85,rt:20.52,f:100},
+{n:'Azuay',r:'Sierra',lo:-79,la:-2.9,rt:8.14,f:68,l:688,s:806},{n:'Imbabura',r:'Sierra',lo:-78.2,la:.35,rt:13.65,f:68},{n:'Bolívar',r:'Sierra',lo:-79.2,la:-1.65,rt:23.49},
+{n:'Cotopaxi',r:'Sierra',lo:-78.65,la:-.75,rt:13.38},{n:'Cañar',r:'Sierra',lo:-79,la:-2.55,rt:15.58},{n:'Carchi',r:'Sierra',lo:-77.95,la:.75,rt:9.04,s:38},{n:'Loja',r:'Sierra',lo:-79.55,la:-4,rt:5.62,l:422,s:587},
+{n:'Zamora Chinchipe',r:'Oriente',lo:-78.6,la:-4.1,rt:33.63},{n:'Morona Santiago',r:'Oriente',lo:-77.9,la:-2.8,rt:17.15},{n:'Pastaza',r:'Oriente',lo:-77.7,la:-1.75,rt:11.58,s:35},
+{n:'Napo',r:'Oriente',lo:-77.55,la:-.95,rt:13.52,s:29},{n:'Orellana',r:'Oriente',lo:-76.75,la:-.6,rt:13.77},{n:'Sucumbíos',r:'Oriente',lo:-76.55,la:.1,rt:3.43,s:28}];
+function toast(m){const t=$('toast');t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
+const showTip=(h,e)=>{tip.style.display='block';tip.innerHTML=h;tip.style.left=Math.min(e.clientX+16,innerWidth-200)+'px';tip.style.top=e.clientY+16+'px'};
+const hideTip=()=>tip.style.display='none',cw=id=>$(id).clientWidth||1000;
+$('helpBtn').onclick=()=>help.showModal();$('th').onclick=()=>document.body.classList.toggle('light');
+addEventListener('keydown',e=>{if(e.key==='?')help.showModal()});
+// scroll
+const secs=['hero','ch1','ch2','ch3'];
+addEventListener('scroll',()=>{$('bar').style.width=scrollY/(document.documentElement.scrollHeight-innerHeight)*100+'%';let cur=0;secs.forEach((s,i)=>{if($(s).getBoundingClientRect().top<250)cur=i});
+ document.querySelectorAll('nav a').forEach((a,i)=>a.classList.toggle('on',i===cur))});
+// transición temática al entrar a cada capítulo
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,restart=el=>{el.classList.remove('go');void el.offsetWidth;el.classList.add('go')};
+function trans(id){if(rm)return;if(id==='ch2')restart($('roll'));else if(id==='ch3')restart($('tl'));else{restart($('flash'));const m=document.querySelector('main');m.classList.add('shake');setTimeout(()=>m.classList.remove('shake'),520)}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.classList.contains('in')){trans(e.target.id);setTimeout(()=>e.target.classList.add('in'),300)}}),{threshold:.08});
+document.querySelectorAll('.chap').forEach(c=>io.observe(c));
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),rm?0:350);io2.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io2.observe(e));
+function reveal(){const end=scrollY+innerHeight>=document.documentElement.scrollHeight-80;document.querySelectorAll('.rv:not(.in)').forEach(e=>{const r=e.getBoundingClientRect();if(end||(r.top<innerHeight*.9&&r.bottom>0))e.classList.add('in')})}
+addEventListener('scroll',reveal,{passive:true});addEventListener('resize',reveal);addEventListener('load',()=>setTimeout(reveal,500));
+
+// HERO
+new p5(p=>{let cars=[],boom=[],n=0;const L=6;
+ p.setup=()=>{p.createCanvas($('hero').clientWidth,$('hero').clientHeight).parent('c0');$('c0').style.cssText='position:absolute;inset:0';for(let i=0;i<60;i++)cars.push({x:p.random(p.width),l:i%L,v:p.random(2,5)})};
+ p.windowResized=()=>p.resizeCanvas($('hero').clientWidth,$('hero').clientHeight);
+ p.draw=()=>{p.background(0,0,0,60);const lh=p.height/L;
+  cars.forEach(c=>{const y=lh*c.l+lh/2;let v=c.v;if(p.dist(p.mouseX,p.mouseY,c.x,y)<120){v*=.2;if(p.frameCount%40===0)c.l=p.mouseY<y?Math.min(L-1,c.l+1):Math.max(0,c.l-1)}
+   c.x+=v;if(c.x>p.width+40)c.x=-40;p.noStroke();p.fill(255,30,60,35);p.ellipse(c.x+30,y,90,26);p.fill(255);p.rect(c.x,y-7,28,14,4);p.fill(255,30,60);p.rect(c.x-3,y-6,4,12)});
+  boom=boom.filter(b=>b.t<50);boom.forEach(b=>{b.t++;p.noFill();p.stroke(255,30,60,255-b.t*5);p.strokeWeight(6);p.circle(b.x,b.y,b.t*5);p.stroke(255,255,255,255-b.t*5);p.circle(b.x,b.y,b.t*2.5)});
+  if(n<2354){n=Math.min(2354,n+30);$('big').textContent=fmt(n)}};
+ p.mousePressed=()=>{if($('hero').getBoundingClientRect().bottom>0&&p.mouseY>0&&p.mouseY<p.height&&p.mouseX>0&&p.mouseX<p.width){boom.push({x:p.mouseX,y:p.mouseY,t:0});toast('💥 Así empieza un siniestro. Pasa 2.354 veces al año.')}}},'c0');
+
+// CAP 1A: el auto de las víctimas (arrastrable)
+let year=2025;const YS=[2020,2021,2022,2023,2024,2025],DV=YS.map(y=>DEATHS[y]);
+let carX=0,tgt=0,carDrag=false,started=false,lastTxt='';
+function setYear(y){year=y;tgt=y-2020}
+const dAt=x=>{const i=Math.min(4,Math.floor(x));return DV[i]+(DV[i+1]-DV[i])*(x-i)};
+const cumAt=x=>{const i=Math.min(5,Math.floor(x));let s=0;for(let k=0;k<=i;k++)s+=DV[k];return i>=5?s:s+(x-i)*DV[i+1]};
+new p5(p=>{const H=450,m=90,roadY=250;let t=0,wheel=0,parts=[],hov=-1,prevX=0,hint=true;
+ const step=()=>(p.width-2*m)/5,nx=i=>m+i*step(),wAt=x=>8+dAt(x)/2400*58;
+ p.setup=()=>p.createCanvas(cw('c1'),H).parent('c1');p.windowResized=()=>p.resizeCanvas(cw('c1'),H);
+ p.draw=()=>{p.background(5,7,15);const W=p.width,c=p.drawingContext;if($('c1').classList.contains('in')){t=Math.min(1,t+.03);if(!started){started=true;setYear(2025)}}
+  if(!carDrag)carX+=(tgt-carX)*.06;carX=Math.max(0,Math.min(5,carX));const cpx=nx(carX);
+  p.noStroke();p.fill(18,24,46);p.rect(0,roadY-64,W,128);p.stroke(255,60);p.strokeWeight(3);c.setLineDash([18,16]);p.line(0,roadY,W,roadY);c.setLineDash([]);
+  // huella
+  c.beginPath();for(let x=nx(0);x<=cpx;x+=5)c.lineTo(x,roadY-wAt((x-m)/step())/2*t);for(let x=cpx;x>=nx(0);x-=5)c.lineTo(x,roadY+wAt((x-m)/step())/2*t);c.closePath();c.fillStyle='rgba(255,30,60,.6)';c.fill();
+  p.noFill();p.stroke(255,230);p.strokeWeight(3);c.setLineDash([14,6]);for(const sg of[-1,1]){p.beginShape();for(let x=nx(0);x<=cpx;x+=5)p.vertex(x,roadY+sg*wAt((x-m)/step())/2*t);p.endShape()}c.setLineDash([]);
+  // años
+  hov=-1;YS.forEach((y,i)=>{const x=nx(i),pass=i<=carX+.02;if(Math.abs(p.mouseX-x)<26&&Math.abs(p.mouseY-(roadY+88))<28)hov=i;
+   p.noStroke();p.fill(pass?p.color(255,30,60):p.color(90,98,130));p.circle(x,roadY+88,hov===i?22:16);p.fill(pass?255:150);p.textAlign(p.CENTER,p.CENTER);p.textStyle(p.BOLD);p.textSize(16);p.text(y,x,roadY+118);
+   if(pass){p.fill(255,30,60);p.textSize(15);p.text(fmt(DV[i]),x,roadY-wAt(i)/2-16)}});
+  // partículas
+  if(Math.abs(cpx-prevX)>1.5&&t>0)for(let k=0;k<2;k++)parts.push({x:cpx-34,y:roadY+p.random(-10,10),vx:-p.random(.5,2.5),vy:p.random(-3,-1),a:255});
+  wheel+=(cpx-prevX)*.08;prevX=cpx;parts=parts.filter(q=>q.a>0);parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.08;q.a-=5;p.fill(255,30,60,q.a);p.textSize(16);p.text('✚',q.x,q.y)});
+  // auto
+  c.shadowColor='#ff1e3c';c.shadowBlur=carDrag?45:25;p.noStroke();p.fill(255,30,60);p.rect(cpx-38,roadY-22,76,30,8);p.rect(cpx-22,roadY-38,44,22,8);c.shadowBlur=0;
+  p.fill(255);p.rect(cpx-16,roadY-34,14,14,3);p.rect(cpx+2,roadY-34,14,14,3);
+  [-22,22].forEach(o=>{p.push();p.translate(cpx+o,roadY+10);p.rotate(wheel);p.fill(10);p.circle(0,0,22);p.stroke(255);p.strokeWeight(2);p.line(-8,0,8,0);p.line(0,-8,0,8);p.pop()});
+  if(hint&&t>.9){p.noFill();p.stroke(255,255,255,150+Math.sin(p.frameCount*.15)*100);p.strokeWeight(3);p.circle(cpx,roadY-8,110+Math.sin(p.frameCount*.15)*8);p.noStroke();p.fill(255);p.textSize(15);p.text('↔ arrástrame',cpx,roadY-80)}
+  // contadores
+  const bx=Math.max(110,Math.min(W-110,cpx));p.noStroke();p.fill(255,30,60);p.textSize(44);p.text(fmt(dAt(carX)),bx,roadY-150);p.fill(255);p.textSize(14);p.text('muertos en ese año',bx,roadY-120);
+  p.textAlign(p.LEFT,p.CENTER);p.fill(255);p.textSize(15);p.text('Suma desde 2020:',14,24);p.fill(255,30,60);p.textSize(30);p.text(fmt(cumAt(carX)),14,54);p.textAlign(p.CENTER,p.CENTER);
+  const near=Math.round(carX),yr=2020+near,cum=cumAt(near);const txt=`<b>Hasta ${yr}: ${fmt(cum)} personas murieron</b> en las calles desde 2020. Eso llenaría <b>${fmt(cum/50)} buses</b> de 50 pasajeros. Solo en ${yr} murieron <b>${fmt(DEATHS[yr])}</b>: una persona cada <b>${c1(8760/DEATHS[yr])} horas</b>. ${NOTE[yr]}`;
+  if(txt!==lastTxt){lastTxt=txt;$('i1').innerHTML=txt}
+  p.cursor(carDrag?'grabbing':(Math.abs(p.mouseX-cpx)<55&&Math.abs(p.mouseY-roadY)<60)?'grab':hov>=0?p.HAND:p.ARROW)};
+ p.mousePressed=()=>{if(p.mouseX<0||p.mouseX>p.width||p.mouseY<0||p.mouseY>H)return;const cpx=nx(carX);
+  if(Math.abs(p.mouseX-cpx)<55&&Math.abs(p.mouseY-roadY)<60){carDrag=true;hint=false}else if(hov>=0){hint=false;setYear(YS[hov]);toast('El auto viaja hasta '+YS[hov])}};
+ p.mouseDragged=()=>{if(!carDrag)return;carX=Math.max(0,Math.min(5,(p.mouseX-m)/step()));tgt=carX;return false};
+ p.mouseReleased=()=>{if(!carDrag)return;carDrag=false;setYear(2020+Math.round(carX))};
+ p.touchMoved=()=>carDrag?false:true},'c1');
+
+// CAP 1B: mapa de manchas (todas las provincias con dato oficial 2025)
+let reg='all',mv='r',selP=-1;
+const NM={Costa:'La Costa',Sierra:'La Sierra',Oriente:'El Oriente'},REGCOL={Costa:'#2f7df6',Sierra:'#8b6cf0',Oriente:'#0f9d63'},CEN={Costa:[-80.1,-1.5],Sierra:[-78.7,-2],Oriente:[-76.9,-1.7]};
+const MN={r:'<b>Muertos por cada 100.000 habitantes.</b> Sirve para comparar provincias grandes y pequeñas con justicia. Es el único dato oficial que existe para las 23 provincias del continente, incluido el Oriente.',f:'<b>Personas muertas en 2025.</b> La Agencia Nacional de Tránsito solo publica el detalle de las 10 provincias con más muertos; por eso el Oriente no aparece aquí. Para verlo, elige “Por habitante”.',l:'<b>Personas heridas en 2025.</b> Solo se publica el detalle de las 10 provincias con más heridos; por eso el Oriente no aparece aquí. Para verlo, elige “Por habitante”.'};
+const MT={r:'Manchas: muertos por cada 100.000 habitantes',f:'Manchas rojas: muertos',l:'Manchas ámbar: heridos'};
+const gv=q=>mv==='r'?q.rt:mv==='f'?q.f:q.l,fv=(m,v)=>m==='r'?v.toFixed(2).replace('.',','):fmt(v),UN={r:'muertos por cada 100.000 habitantes',f:'muertos',l:'heridos'};
+function setReg(g){reg=g;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===g));regInfo()}
+function setMode(m,quiet){mv=m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===m));$('modeNote').innerHTML=MN[m];renderTops();if(!quiet)toast(MT[m])}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setReg(b.dataset.r));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function regInfo(){selP=-1;if(reg==='all'){$('i1b').innerHTML='Toca una mancha del mapa, una región o una tarjeta para ver sus datos.';return}
+ const a=PR.filter(q=>q.r===reg),t=a.reduce((b,q)=>q.rt>b.rt?q:b,a[0]);
+ $('i1b').innerHTML=`<b>${NM[reg]}</b> tiene ${a.length} provincias en este mapa. La que más muertos tiene por habitante es <b>${t.n}</b>: <b>${fv('r',t.rt)} por cada 100.000 habitantes</b>. El promedio del país es 13.`}
+function pick(i){selP=i;const q=PR[i],p=[];
+ p.push(`<b>${fv('r',q.rt)} personas murieron por cada 100.000 habitantes</b> en 2025 (el promedio del país es 13). ${q.rt>13?'Está <b>por encima</b> del promedio.':'Está <b>por debajo</b> del promedio.'}`);
+ if(q.f)p.push(`En total murieron <b>${fmt(q.f)} personas</b> (${c1(q.f/2354*100)} % de las muertes del país).`);
+ if(q.l)p.push(`Hubo <b>${fmt(q.l)} heridos</b>.`);if(q.s)p.push(`Se registraron <b>${fmt(q.s)} choques</b>.`);
+ $('i1b').innerHTML=`<b>${q.n}</b> (${q.r}): `+p.join(' ')}
+function renderTops(){$('tops').innerHTML=['Costa','Sierra','Oriente'].map(g=>{let b=null;PR.forEach(q=>{if(q.r===g&&gv(q)&&(!b||gv(q)>gv(b)))b=q});
+ return b?`<button class="kpi${g==='Oriente'?' a':''}" data-i="${PR.indexOf(b)}"><small>Cifra más alta · ${g}</small><b>${fv(mv,gv(b))}</b><span class="u">${UN[mv]}</span><strong>${b.n}</strong></button>`:`<button class="kpi a" data-go="r"><small>Cifra más alta · ${g}</small><b>—</b>Sin cifra publicada<small>Toca para ver “Por habitante”</small></button>`}).join('');
+ document.querySelectorAll('#tops button').forEach(b=>b.onclick=()=>{if(b.dataset.go){setMode(b.dataset.go);return}const i=+b.dataset.i;setReg(PR[i].r);pick(i);toast('Seleccionado: '+PR[i].n)})}
+const OUT=[[-78.85,1.45],[-79,1.2],[-79.3,1.05],[-79.65,.97],[-79.85,.8],[-80.05,.6],[-80,.2],[-80.05,0],[-80.3,-.2],[-80.5,-.37],[-80.45,-.6],[-80.7,-.95],[-80.9,-1.05],[-80.8,-1.5],[-80.77,-1.8],[-80.95,-2.1],[-80.97,-2.25],[-80.75,-2.2],[-80.4,-2.62],[-80.15,-2.45],[-79.9,-2.25],[-79.8,-2.5],[-79.9,-2.75],[-80,-3],[-79.9,-3.25],[-80.1,-3.4],[-80.25,-3.45],[-80.35,-3.65],[-80.45,-4],[-80.3,-4.4],[-79.95,-4.4],[-79.6,-4.45],[-79.3,-4.7],[-79.05,-4.9],[-78.85,-4.95],[-78.65,-4.98],[-78.5,-4.6],[-78.3,-4.2],[-78.3,-3.6],[-78,-3.1],[-77.5,-2.95],[-76.9,-2.85],[-76.4,-2.7],[-76.1,-2.1],[-75.6,-1.6],[-75.3,-1],[-75.2,-.15],[-75.7,.05],[-76.4,.35],[-77,.4],[-77.5,.7],[-77.9,.95],[-78.4,1.25]];
+const BCO=[[-82,2],[-78.85,2],[-78.6,.6],[-79,0],[-79.2,-1],[-79.35,-1.9],[-79.6,-2.7],[-79.6,-3.9],[-82,-3.9]],BOR=[[-77.3,2],[-77.3,1.2],[-77.5,.4],[-77.9,-.4],[-78.1,-1.3],[-78.2,-1.5],[-78.35,-2.4],[-78.55,-3],[-78.8,-3.6],[-79,-4.1],[-79.2,-5.5],[-74,-5.5],[-74,2]];
+new p5(p=>{let s,ox,oy,nar,drips=[],hov=-1,hovP='',tt=0;
+ const X=lo=>ox+(lo+81)*s,Y=la=>oy+(1.5-la)*s;
+ const poly=(a,c)=>{c.beginPath();a.forEach((q,i)=>c[i?'lineTo':'moveTo'](X(q[0]),Y(q[1])));c.closePath()};
+ const sm=(a,c)=>{const n=a.length,P=i=>{const q=a[(i+n)%n];return[X(q[0]),Y(q[1])]};c.beginPath();c.moveTo((P(0)[0]+P(n-1)[0])/2,(P(0)[1]+P(n-1)[1])/2);for(let i=0;i<n;i++){const q=P(i),r=P(i+1);c.quadraticCurveTo(q[0],q[1],(q[0]+r[0])/2,(q[1]+r[1])/2)}c.closePath()};
+ const mx=()=>Math.max(...PR.map(q=>gv(q)||0)),R=v=>Math.sqrt(v/mx())*(mv==='r'?s*.42:s*.9);
+ const pill=g=>{const i=['Costa','Sierra','Oriente'].indexOf(g),w=nar?112:150,h=48;let x,y;
+  if(nar){x=p.width*(i*2+1)/6;y=16+h/2}else{x=g==='Oriente'?p.width-ox/2:ox/2;y=g==='Costa'?Y(-1.5):g==='Sierra'?Y(-3.9):Y(-1.7)}return{x,y,w,h}};
+ const lay=()=>{nar=p.width<980;s=Math.min((p.width-30)/5.9,(760-(nar?110:40))/6.5);ox=(p.width-5.8*s)/2;oy=nar?80:20;const h=nar?Math.round(s*6.5+120):760;if(p.height!==h)p.resizeCanvas(p.width,h)};
+ p.setup=()=>{p.createCanvas(cw('c1b'),760).parent('c1b');lay()};p.windowResized=()=>{p.resizeCanvas(cw('c1b'),p.height);lay()};
+ p.draw=()=>{p.background(5,7,15);const c=p.drawingContext;if($('c1b').classList.contains('in'))tt=Math.min(1,tt+.02);
+  c.save();sm(OUT,c);c.fillStyle='#1a1836';c.fill();c.clip();c.fillStyle='rgba(47,125,246,.2)';poly(BCO,c);c.fill();c.fillStyle='rgba(15,157,99,.22)';poly(BOR,c);c.fill();c.restore();
+  sm(OUT,c);c.strokeStyle='#cfd6ee';c.lineWidth=2.5;c.stroke();
+  // etiquetas de región: grandes, fuera del mapa, clicables
+  hovP='';p.textAlign(p.CENTER,p.CENTER);
+  ['Costa','Sierra','Oriente'].forEach(g=>{const k=pill(g),on=reg===g,hh=Math.abs(p.mouseX-k.x)<k.w/2&&Math.abs(p.mouseY-k.y)<k.h/2;if(hh)hovP=g;
+   p.stroke(REGCOL[g]);p.strokeWeight(2);c.setLineDash([5,6]);p.line(k.x,k.y,X(CEN[g][0]),Y(CEN[g][1]));c.setLineDash([]);p.noStroke();p.fill(REGCOL[g]);p.circle(X(CEN[g][0]),Y(CEN[g][1]),9);
+   p.fill(REGCOL[g]);p.stroke(on||hh?255:p.color(5,7,15));p.strokeWeight(on?4:2);p.rect(k.x-k.w/2,k.y-k.h/2,k.w,k.h,24);
+   p.noStroke();p.fill(255);p.textStyle(p.BOLD);p.textSize(nar?15:19);p.text(g.toUpperCase(),k.x,k.y-7);p.textSize(11);p.textStyle(p.NORMAL);p.text(PR.filter(q=>q.r===g).length+' provincias',k.x,k.y+13)});
+  // manchas
+  const nodes=[];PR.forEach((q,i)=>{const v=gv(q);if(!v)return;nodes.push({q,i,x:X(q.lo),y:Y(q.la),r:Math.max(7,R(v)*tt),v})});
+  hov=-1;let bd=1e9;nodes.forEach(n=>{const d=p.dist(p.mouseX,p.mouseY,n.x,n.y);if(d<Math.max(n.r,26)+8&&d<bd){bd=d;hov=n.i}});
+  const rank=[...nodes].sort((a,b)=>b.v-a.v).map(n=>n.i),col=mv==='l'?[255,176,32]:[255,30,60];
+  nodes.forEach(n=>{const{q,i,x,y}=n,r=n.r*(1+Math.sin(p.frameCount*.05+i)*.03),dim=reg!=='all'&&q.r!==reg,isH=hov===i,isS=selP===i;
+   p.noStroke();for(let k=3;k>=0;k--){p.fill(col[0],col[1],col[2],(dim?12:58)+(isH||isS?30:0));p.beginShape();for(let a=0;a<p.TWO_PI;a+=.2){const nn=p.noise(Math.cos(a)+i*5,Math.sin(a)+i*5,p.frameCount*.01+k)*.55+.7;p.vertex(x+Math.cos(a)*r*nn*(1-k*.12),y+Math.sin(a)*r*nn*(1-k*.12))}p.endShape(p.CLOSE)}
+   p.fill(col[0],col[1],col[2],dim?50:255);p.circle(x,y,9);
+   if(!dim&&p.random()<.05&&r>8)drips.push({x:x+p.random(-r*.5,r*.5),y:y+r*.4,v:p.random(.6,1.6),a:255,c:col});
+   if(isH||isS){p.noFill();p.stroke(255);p.strokeWeight(isS?4:2);p.circle(x,y,r*2+(isS?16:10))}
+   if(isH){p.stroke(5,7,15);p.strokeWeight(4);p.fill(255,dim?110:255);p.textSize(isH||isS?14:12);p.textStyle(p.BOLD);p.text(q.n,x,y+r+15);p.noStroke()}});
+  p.noStroke();drips=drips.filter(d=>d.a>0);drips.forEach(d=>{d.y+=d.v;d.v+=.02;d.a-=3;p.fill(d.c[0],d.c[1],d.c[2],d.a);p.ellipse(d.x,d.y,5,9)});
+  p.textAlign(p.LEFT,p.CENTER);p.fill(255,210);p.textSize(12);p.textStyle(p.NORMAL);p.text('Mancha más grande = cifra más alta',12,p.height-18);p.textAlign(p.CENTER,p.CENTER);
+  p.cursor(hov>=0||hovP?p.HAND:p.ARROW);
+  if(hovP)showTip(`<b>${NM[hovP]}</b><br>Toca para ${reg===hovP?'quitar el filtro':'filtrar'}`,{clientX:p.winMouseX,clientY:p.winMouseY});
+  else if(hov>=0){const q=PR[hov];showTip(`<b>${q.n}</b><br>${fv(mv,gv(q))} ${UN[mv]}<br><small>Toca para ver más</small>`,{clientX:p.winMouseX,clientY:p.winMouseY})}else hideTip()};
+ p.mousePressed=()=>{if(p.mouseX>p.width||p.mouseY>p.height||p.mouseX<0||p.mouseY<0)return;
+  if(hovP){setReg(reg===hovP?'all':hovP);return}if(hov>=0)pick(hov)}},'c1b');
+setMode('r',true);
+
+// CAP 2: rueda
+let key='f',pins=[],act=0;const V=q=>q[key],TAU=Math.PI*2,STEP=TAU/6,nrm=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+function info2(){const q=Q[act],w=key==='f'?'muertos':'heridos',pp=pins.map(i=>Q[i]);
+ let h=`<b>${q.n}:</b> ${fmt(V(q))} ${w}, unos <b>${c1(V(q)/91)} por día</b>.`;
+ if(pp.length===2)h+=`<br><br>📌 Comparación: <b>${pp[0].n}</b> (${fmt(V(pp[0]))}) frente a <b>${pp[1].n}</b> (${fmt(V(pp[1]))}): ${V(pp[1])>V(pp[0])?'<b>subió</b>':'<b>bajó</b>'} ${c1(Math.abs((V(pp[1])/V(pp[0])-1)*100))} %.`;
+ else if(pp.length===1)h+=`<br><br>📌 Fijado: ${pp[0].n}. Gira hasta otro trimestre y pulsa “Fijar” para comparar.`;
+ $('i2').innerHTML=h}
+$('tog').onclick=e=>{key=key==='f'?'l':'f';e.target.textContent=key==='f'?'☠ Viendo: Muertos':'🩹 Viendo: Heridos';e.target.classList.toggle('on',key==='f');info2();toast(key==='f'?'La llanta se infla en rojo: MUERTOS':'La llanta cambia a ámbar: HERIDOS')};
+$('pin').onclick=()=>{if(pins.includes(act)){toast('Ese trimestre ya está fijado');return}if(pins.length===2){pins.shift();toast('Solo se comparan 2: se reemplazó el primero')}pins.push(act);info2();toast('📌 '+Q[act].n+' fijado')};
+$('clr').onclick=()=>{pins=[];info2();toast('Fijados borrados')};
+new p5(p=>{const H=640;let rot=0,vel=0,drag=false,lastA=0,moved=0,lock=-1,lens=Q.map(()=>60),arc=0,hov=-1,sc=1;
+ const cx=()=>p.width/2,cy=H/2;const loc=()=>[(p.mouseX-cx())/sc,(p.mouseY-cy)/sc];
+ p.setup=()=>p.createCanvas(cw('c2'),H).parent('c2');p.windowResized=()=>p.resizeCanvas(cw('c2'),H);
+ const len=q=>{const v=Q.map(V),mn=Math.min(...v)*.9,mxv=Math.max(...v);return 50+((V(q)-mn)/(mxv-mn))*110};
+ p.draw=()=>{p.background(5,7,15);sc=Math.min(1,p.width/640);
+  if(!drag){if(Math.abs(vel)>.003){rot+=vel;vel*=.96;lock=-1}else{vel=0;const t=lock>=0?lock:act;rot+=-nrm(rot+t*STEP)*.12}}
+  let best=0,bd=9;Q.forEach((q,i)=>{const d=Math.abs(nrm(rot+i*STEP));if(d<bd){bd=d;best=i}});if(best!==act){act=best;info2()}
+  const col=key==='f'?[255,30,60]:[255,176,32];arc+=(V(Q[act])/Math.max(...Q.map(V))-arc)*.08;
+  p.push();p.translate(cx(),cy);p.scale(sc);
+  p.noFill();p.stroke(26,31,52);p.strokeWeight(78);p.circle(0,0,410);p.stroke(70);p.strokeWeight(5);
+  for(let k=0;k<48;k++){const a=k*TAU/48+rot;p.line(Math.cos(a)*172,Math.sin(a)*172,Math.cos(a)*226,Math.sin(a)*226)}
+  p.stroke(col[0],col[1],col[2]);p.strokeWeight(12);p.arc(0,0,466,466,-p.HALF_PI,-p.HALF_PI+TAU*arc);p.stroke(255);p.strokeWeight(5);p.circle(0,0,300);
+  hov=-1;const[mx2,my2]=loc();
+  Q.forEach((q,i)=>{lens[i]+=(len(q)-lens[i])*.1;const a=rot+i*STEP-p.HALF_PI,L=lens[i],ex=Math.cos(a)*(26+L),ey=Math.sin(a)*(26+L),on=i===act,pn=pins.includes(i);
+   if(!drag&&Math.hypot(mx2-ex,my2-ey)<26)hov=i;
+   p.stroke(on?p.color(col[0],col[1],col[2]):p.color(235));p.strokeWeight(on?16:11);p.line(0,0,ex,ey);
+   p.noStroke();p.fill(col[0],col[1],col[2],on?255:190);p.circle(ex,ey,on?44:34);p.fill(on?255:10,on?255:10,on?255:20);p.textAlign(p.CENTER,p.CENTER);p.textStyle(p.BOLD);p.textSize(11);p.text(fmt(V(q)),ex,ey);
+   if(pn){p.fill(255);p.textSize(18);p.text('📌',ex+Math.cos(a)*34,ey+Math.sin(a)*34)}
+   p.fill(on?255:170);p.textSize(on?15:12);p.text(q.n,Math.cos(a)*278,Math.sin(a)*278)});
+  p.fill(col[0],col[1],col[2]);p.stroke(255);p.strokeWeight(5);p.circle(0,0,66);p.noStroke();p.fill(255);p.textSize(12);p.text(key==='f'?'MUERTOS':'HERIDOS',0,0);
+  p.fill(255);p.triangle(-14,-322,14,-322,0,-300);p.pop();
+  p.cursor(drag?'grabbing':hov>=0?p.HAND:'grab');
+  if(hov>=0)showTip(`<b>${Q[hov].n}</b><br>${fmt(V(Q[hov]))} ${key==='f'?'muertos':'heridos'}`,{clientX:p.winMouseX,clientY:p.winMouseY});else hideTip()};
+ const ang=()=>{const[a,b]=loc();return Math.atan2(b,a)};const inside=()=>p.mouseX>0&&p.mouseX<p.width&&p.mouseY>0&&p.mouseY<H&&Math.hypot(...loc())<310;
+ p.mousePressed=()=>{if(!inside())return;drag=true;moved=0;lastA=ang();vel=0};
+ p.mouseDragged=()=>{if(!drag)return;const a=ang(),d=nrm(a-lastA);rot+=d;vel=d;moved+=Math.abs(d);lastA=a;lock=-1;return false};
+ p.mouseReleased=()=>{if(!drag)return;drag=false;if(moved<.05&&hov>=0){lock=hov;vel=0;toast('Girando hasta '+Q[hov].n)}else if(Math.abs(vel)>.02)toast('🌀 Suelta y deja que la rueda frene sola')};
+ p.touchMoved=()=>drag?false:true},'c2');
+info2();
+
+// CAP 3: simulador
+const SC={s26:[0,0,1.08,'Escenario “Todo empeora”: las muertes siguen subiendo 8 % cada año, como pasó en 2026.'],st:[0,0,1,'Escenario “Todo sigue igual”: las muertes dejan de subir y se quedan como hoy.'],d25:[0,28,1,'Escenario “Menos distracción”: la gente maneja menos distraída y los choques por distracción vuelven al nivel de 2025 (28 % menos).'],meta:[50,50,1,'Escenario “Meta: la mitad”: los choques por velocidad y por distracción bajan a la mitad.']};
+let G=1.08,radars=[],avoided=0,crashes=0,scTxt='Elige un escenario o mueve las barras para ver qué pasaría.';
+function proj(){const base=2354*Math.pow(G,5),red=Math.max(.2,1-(+$('sp').value/100*.228+ +$('di').value/100*.278)-radars.length*.03);return{base,v:base*red}}
+function upd3(){const sp=+$('sp').value,di=+$('di').value,r=proj();$('spT').textContent=sp+' % menos';$('diT').textContent=di+' % menos';
+ $('i3').innerHTML=`<b>${scTxt}</b><br><br>📱 Con ${di} % menos choques por distracción se evitarían <b>${fmt(3598*12/7*di/100)} choques al año</b> (hoy hay unos 6.168 al año).<br>🚗 Con ${sp} % menos choques por velocidad se evitarían <b>${fmt(2612*12/7*sp/100)} choques al año</b> (hoy hay unos 4.478 al año).<br>📡 Radares puestos: <b>${radars.length} de 5</b>.<br><br>👉 <b>En el año 2030</b>, si no se hace nada, morirían unas <b>${fmt(r.base)} personas al año</b>. Con tus cambios morirían <b>${fmt(r.v)}</b>. Eso son <b>${fmt(r.base-r.v)} vidas salvadas</b>.`}
+$('sp').oninput=$('di').oninput=()=>{scTxt='Estás probando tus propios valores.';upd3()};
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const s=SC[b.dataset.sc];$('sp').value=s[0];$('di').value=s[1];G=s[2];scTxt=s[3];upd3();toast('Escenario aplicado')});
+$('reset').onclick=()=>{$('sp').value=0;$('di').value=0;G=1.08;radars=[];avoided=0;crashes=0;scTxt='Elige un escenario o mueve las barras para ver qué pasaría.';upd3();toast('✔ Todo vuelve a empezar')};upd3();
+$('dl').onclick=()=>{const c=document.createElement('canvas');c.width=800;c.height=440;const x=c.getContext('2d'),r=proj();
+ x.fillStyle='#fff';x.fillRect(0,0,800,440);x.fillStyle='#ff1e3c';x.fillRect(0,0,800,90);x.fillStyle='#fff';x.font='900 36px Impact,sans-serif';x.fillText('MI ESCENARIO VIAL · ECUADOR 2030',30,60);
+ x.fillStyle='#10172e';x.font='bold 24px system-ui';[`Menos velocidad: ${$('sp').value}%`,`Menos distracción: ${$('di').value}%`,`Radares: ${radars.length}`].forEach((t,i)=>x.fillText(t,30,150+i*42));
+ x.fillStyle='#ff1e3c';x.font='900 56px Impact,sans-serif';x.fillText(fmt(r.v)+' muertes/año',30,330);x.fillStyle='#10172e';x.font='20px system-ui';x.fillText(`${fmt(r.base-r.v)} vidas salvadas`,30,370);
+ x.fillStyle='#555';x.font='14px system-ui';x.fillText('Modelo educativo. Base: ANT/INEC.',30,415);
+ const a=document.createElement('a');a.download='mi-escenario-vial.png';a.href=c.toDataURL();a.click();toast('⬇ Tarjeta descargada')};
+new p5(p=>{const H=440;let cars=[],boom=[],pop=[];
+ p.setup=()=>{p.createCanvas(cw('c3'),H).parent('c3');for(let i=0;i<36;i++)cars.push({x:p.random(p.width),l:i%4,v:p.random(2,4)})};
+ p.windowResized=()=>p.resizeCanvas(cw('c3'),H);
+ p.draw=()=>{p.background(5,7,15);const r=proj(),risk=r.v/2354,W=p.width;
+  for(let l=0;l<4;l++){p.noStroke();p.fill(22,28,50);p.rect(0,30+l*95,W,75);p.stroke(255,80);p.drawingContext.setLineDash([16,16]);p.line(0,30+l*95+37,W,30+l*95+37);p.drawingContext.setLineDash([])}
+  cars.forEach(c=>{let v=c.v*(1-(+$('sp').value/100)*.55),slow=false;radars.forEach(q=>{if(Math.abs(c.x-q.x)<130){v*=.35;slow=true}});c.x+=v;if(c.x>W+30)c.x=-30;
+   const y=30+c.l*95+25;p.noStroke();p.fill(slow?p.color(66,227,155):255);p.rect(c.x,y,34,26,5);p.fill(255,30,60);p.rect(c.x-3,y+3,4,20);
+   if(slow&&p.frameCount%30===0&&p.random()<.3){avoided++;pop.push({x:c.x,y,t:0})}});
+  if(p.random()<.02*risk*(G>1.05?1.6:1)*(1-(+$('di').value/100)*.5)){boom.push({x:p.random(W),y:30+p.floor(p.random(4))*95+37,t:0});crashes++}
+  boom=boom.filter(b=>b.t<60);boom.forEach(b=>{b.t++;p.noFill();p.stroke(255,30,60,255-b.t*4);p.strokeWeight(5);p.circle(b.x,b.y,b.t*2.4);p.noStroke();p.fill(255,30,60,255-b.t*4);p.textSize(22);p.text('💥',b.x-12,b.y+7)});
+  pop=pop.filter(o=>o.t<45);pop.forEach(o=>{o.t++;p.fill(66,227,155,255-o.t*5);p.textSize(14);p.textStyle(p.BOLD);p.text('✔ frenó',o.x,o.y-o.t/2)});
+  radars.forEach(q=>{p.noStroke();p.fill(66,227,155,35+Math.sin(p.frameCount*.1)*15);p.circle(q.x,q.y,260);p.fill(255);p.rect(q.x-9,q.y-9,18,18,3);p.fill(255,30,60);p.circle(q.x,q.y,8)});
+  p.fill(255);p.rect(8,6,270,26);p.fill(255,30,60);p.textSize(14);p.textAlign(p.LEFT,p.CENTER);p.text(`💥 choques: ${crashes}   ✔ frenados: ${avoided}`,14,20)};
+ p.mousePressed=()=>{if(p.mouseX<0||p.mouseX>p.width||p.mouseY<0||p.mouseY>H)return;
+  if(radars.length>=5){toast('⚠ Máximo 5 radares. Pulsa “Reiniciar” para quitarlos.');return}
+  radars.push({x:p.mouseX,y:p.mouseY});upd3();toast(`📡 Radar ${radars.length}/5: los autos cercanos frenan y las muertes proyectadas bajan 3 %`)}},'c3');
+dispatchEvent(new Event('scroll'));
+</script>
+</body>
+</html>
